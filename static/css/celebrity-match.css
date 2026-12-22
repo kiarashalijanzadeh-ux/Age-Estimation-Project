@@ -1,0 +1,26 @@
+/* Celebrity look-alike block inside the age result. Reuses the site's tokens; secondary to the age result. */
+.cm { margin-top: 13px; padding: 13px 12px 12px; border: 1px solid rgba(201,181,255,.1); border-radius: 14px; background: rgba(255,255,255,.018); }
+.cm[hidden], .cm-status[hidden], .cm-note[hidden] { display: none; }
+.cm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.cm-head h4 { margin: 0; color: #d8c9f9; font-family: "Space Grotesk", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.cm-head span { color: var(--muted-2); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.cm-status { margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.cm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+.cm-grid:empty { display: none; }
+.cm-card { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); animation: cmIn .5s cubic-bezier(.2,.7,.2,1) both; }
+.cm-card.is-top { border-color: var(--line-strong); box-shadow: 0 0 0 1px rgba(167,139,250,.16), 0 12px 30px rgba(139,92,246,.2); }
+.cm-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--surface-3); }
+.cm-card figcaption { padding: 8px 9px 10px; }
+.cm-card small { display: block; color: var(--muted-2); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+.cm-card.is-top small { color: var(--purple); }
+.cm-card strong { display: block; margin-top: 3px; color: var(--text); font-family: "Space Grotesk", sans-serif; font-size: 12px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.cm-note { margin: 9px 0 0; color: var(--muted-2); font-size: 9px; line-height: 1.55; }
+@keyframes cmIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) {
+  .cm-head span { display: none; }
+  .cm { padding: 11px 9px 10px; }
+  .cm-grid { gap: 6px; }
+  .cm-card figcaption { padding: 6px 6px 8px; }
+  .cm-card strong { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-card { animation: none; } }

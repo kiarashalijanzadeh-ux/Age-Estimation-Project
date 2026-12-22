@@ -1,0 +1,54 @@
+/* AUREL AGE — 3D scroll layer. Loaded after the inline styles. Everything is scoped to .fx3d / .gl3d,
+   so without them (reduced motion, ?3d=off, no JS) the page keeps its previous look. */
+@property --lift { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+.scene-canvas { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+.gl3d .scene-canvas { opacity: .92; }
+.gl3d .ambient-canvas { display: none; }
+/* let the dust show through the sections that used to be nearly opaque */
+.gl3d .process-section { background: linear-gradient(180deg, rgba(22,16,35,.3), rgba(12,9,19,.38)); }
+.gl3d .about-shell { background: linear-gradient(135deg, rgba(32,24,47,.66), rgba(17,13,26,.8)); }
+
+/* Scroll-scrubbed 3D entrance: one transform built from per-element variables that cinematic.js updates each frame. */
+.fx3d [data-cinematic-reveal] {
+  opacity: var(--o, 1);
+  transform: perspective(1100px) translate3d(0, var(--ty, 0px), var(--tz, 0px)) rotateX(var(--rx, 0deg));
+  transition: border-color .35s ease, box-shadow .35s ease;
+  will-change: transform, opacity;
+}
+.fx3d .process-card[data-cinematic-reveal] {
+  transform: perspective(1100px) translate3d(0, calc(var(--ty, 0px) + var(--lift)), var(--tz, 0px)) rotateX(calc(var(--rx, 0deg) + var(--trx, 0deg))) rotateY(var(--try, 0deg));
+  transition: border-color .35s ease, box-shadow .35s ease, --lift .35s ease;
+  transition-delay: 0ms;
+}
+.fx3d .process-card:hover { --lift: -6px; }
+.fx3d .hero-visual { transition: none; }
+
+/* Light that follows the pointer on tilting surfaces */
+.fx-sheen { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity .35s ease;
+  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), rgba(220,205,255,.2), transparent 62%); }
+.is-hot > .fx-sheen { opacity: 1; }
+
+.main-nav a.is-active { color: #fff; }
+.main-nav a.is-active::after { right: 0; }
+
+@media (max-width: 700px) {
+  .fx3d .process-card[data-cinematic-reveal] { transform: translate3d(0, var(--ty, 0px), 0); }
+  .gl3d .scene-canvas { opacity: .7; }
+}
+@media (prefers-reduced-motion: reduce) { .scene-canvas { display: none; } }
+
+/* Credits: plain list by default; with .fx3d the stage is pinned and each name steps out of the depth as you scroll. */
+.credits-section { position: relative; padding: 80px 0 60px; text-align: center; }
+.credits-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 920px; margin: 0 auto; padding: 0 22px; }
+.credits-title { margin: 0 0 14px; font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 3.2vw, 34px); font-weight: 800; letter-spacing: -.02em; }
+.credit-list { display: grid; gap: clamp(10px, 2.4vh, 22px); margin: 0; padding: 0; list-style: none; }
+.credit-name { color: #f4efff; font-family: "Space Grotesk", sans-serif; font-size: clamp(26px, 5.4vw, 60px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance;
+  text-shadow: 0 1px 0 #cdb8ff, 0 2px 0 #b79bf7, 0 3px 0 #9b7ae9, 0 4px 0 #7f5ed0, 0 5px 0 #5f43a6, 0 20px 36px rgba(139,92,246,.45); }
+.credits-hint { margin: 8px 0 0; color: var(--muted-2); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; opacity: var(--hint, 0); }
+.fx3d .credits-section { height: 330vh; padding: 0; }
+.fx3d .credits-stage { position: sticky; top: 0; justify-content: center; height: 100vh; height: 100svh; padding-top: 84px; }
+.fx3d .credit-name { opacity: var(--a, 0); will-change: transform, opacity;
+  transform: perspective(900px) translate3d(0, calc((1 - var(--a, 0)) * 70px), calc((1 - var(--a, 0)) * -520px)) rotateX(calc((1 - var(--a, 0)) * 60deg)) rotateY(calc((1 - var(--a, 0)) * -14deg)); }
+@media (max-width: 700px) { .credit-name { font-size: clamp(24px, 7.4vw, 40px); } .fx3d .credits-section { height: 300vh; } }
+.fx3d .credits-stage::before { content: ""; position: absolute; inset: 6% -10%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(139,92,246,.16), rgba(139,92,246,.05) 55%, transparent 75%); }

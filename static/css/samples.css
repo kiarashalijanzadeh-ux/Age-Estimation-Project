@@ -1,0 +1,16 @@
+/* Sample photo strip under each upload zone. Reuses the site's tokens and card language. */
+.sp { margin-top: 14px; padding: 12px 12px 8px; border: 1px solid rgba(201,181,255,.1); border-radius: 14px; background: rgba(255,255,255,.018); }
+.sp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 10px; }
+.sp-head h4 { margin: 0; color: #d8c9f9; font-family: "Space Grotesk", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.sp-head span { color: var(--muted-2); font-size: 10px; }
+.sp-list { display: flex; gap: 10px; overflow-x: auto; padding: 3px 2px 9px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.sp-list.is-loading { opacity: .6; pointer-events: none; }
+.sp-item { flex: 0 0 96px; display: flex; flex-direction: column; gap: 7px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.sp-item img { display: block; width: 96px; height: 96px; object-fit: cover; object-position: 50% 22%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-3); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.sp-item:hover img, .sp-item:focus-visible img { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: 0 10px 24px rgba(139,92,246,.25); }
+.sp-item:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; border-radius: 12px; }
+.sp-item[aria-pressed="true"] img { border-color: var(--purple); box-shadow: 0 0 0 2px rgba(167,139,250,.35); }
+.sp-cap { display: flex; flex-direction: column; gap: 2px; max-width: 96px; }
+.sp-cap strong { color: var(--text); font-size: 11px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.sp-cap small { color: var(--muted); font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .sp-item img { transition: none; } }

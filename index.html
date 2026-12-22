@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0913">
+  <meta name="description" content="AUREL AGE combines AI-powered age estimation, celebrity look-alikes and fashion style analysis in one visual experience.">
+  <title>AUREL AGE — AI Visual Analysis</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0913;
+      --bg-soft: #100d1b;
+      --surface: #151120;
+      --surface-2: #1b1628;
+      --surface-3: #211a30;
+      --text: #f7f3ff;
+      --muted: #a69bb8;
+      --muted-2: #746b83;
+      --purple: #a78bfa;
+      --purple-strong: #8b5cf6;
+      --pink: #e879f9;
+      --line: rgba(201, 181, 255, 0.14);
+      --line-strong: rgba(190, 160, 255, 0.28);
+      --success: #7ddbb2;
+      --warning: #c4b5fd;
+      --danger: #f29aab;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 13px;
+      --max-width: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background:
+        radial-gradient(ellipse at 7% 9%, rgba(139, 92, 246, .16), transparent 34%),
+        radial-gradient(ellipse at 92% 35%, rgba(192, 132, 252, .10), transparent 34%),
+        radial-gradient(ellipse at 45% 100%, rgba(126, 34, 206, .12), transparent 42%),
+        var(--bg);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .14;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .container { width: min(var(--max-width), calc(100% - 48px)); margin-inline: auto; }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #c4b2fa;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+    }
+    .section-kicker::before { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, var(--purple-strong), var(--pink)); }
+    .gradient-text {
+      color: transparent;
+      background: linear-gradient(110deg, #c4b5fd 8%, #e9a8ff 58%, #f0abdc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .muted { color: var(--muted); }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(201, 181, 255, .10);
+      background: rgba(11, 9, 19, .78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .nav-shell {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; min-width: max-content; }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(196, 181, 253, .45);
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(167,139,250,.22), rgba(232,121,249,.08));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 26px rgba(139,92,246,.14);
+      color: #e9ddff;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .brand-mark svg { display: block; width: 25px; height: 25px; filter: drop-shadow(0 0 7px rgba(167,139,250,.4)); }
+    .brand-name { display: flex; flex-direction: column; gap: 2px; }
+    .brand-name strong { font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 1.8px; }
+    .brand-name span { color: var(--muted-2); font-size: 8px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; }
+    .main-nav { display: flex; align-items: center; gap: 34px; }
+    .main-nav a { position: relative; color: #b3a9c2; font-size: 12px; font-weight: 600; transition: color .2s ease; }
+    .main-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -9px; height: 1px; background: linear-gradient(90deg, var(--purple), var(--pink)); transition: right .25s ease; }
+    .main-nav a:hover { color: white; }
+    .main-nav a:hover::after { right: 0; }
+    .nav-action, .button-primary, .button-secondary, .button-quiet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .35px;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .nav-action { min-height: 42px; padding: 0 18px; color: #eee8ff; border: 1px solid rgba(196,181,253,.3); background: rgba(167,139,250,.08); }
+    .nav-action:hover, .button-secondary:hover, .button-quiet:hover { border-color: rgba(216,196,255,.65); background: rgba(167,139,250,.14); transform: translateY(-1px); }
+    .nav-action svg, .button-primary svg, .button-secondary svg, .button-quiet svg { width: 15px; height: 15px; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(380px, .98fr);
+      align-items: center;
+      gap: clamp(42px, 7vw, 92px);
+      padding-top: 78px;
+      padding-bottom: 94px;
+    }
+    .hero-copy { max-width: 590px; }
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(196,181,253,.2);
+      border-radius: 999px;
+      background: rgba(167,139,250,.065);
+      color: #cbbaff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #b99cff; box-shadow: 0 0 12px #a78bfa; }
+    .hero h1 {
+      max-width: 640px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(48px, 6.1vw, 76px);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -4px;
+    }
+    .hero h1 .line-two { display: block; margin-top: 5px; }
+    .hero-description { max-width: 475px; margin-top: 24px; color: #afa5bd; font-size: 14px; line-height: 1.95; }
+    .hero-cta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+    .button-primary { min-height: 48px; padding: 0 22px; border: 1px solid transparent; color: #130d20; background: linear-gradient(110deg, #c4b5fd, #e7a7f1); box-shadow: 0 9px 28px rgba(167,139,250,.22); }
+    .button-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(167,139,250,.32); }
+    .button-secondary { min-height: 48px; padding: 0 20px; color: #e0d7f0; border: 1px solid rgba(201,181,255,.2); background: rgba(255,255,255,.025); }
+    .hero-proof { display: flex; align-items: center; gap: 12px; margin-top: 37px; color: var(--muted-2); font-size: 10px; line-height: 1.6; }
+    .proof-icon { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #c9b8f5; }
+    .proof-icon svg { width: 13px; height: 13px; }
+
+    .hero-visual { position: relative; min-height: 480px; display: grid; place-items: center; isolation: isolate; }
+    .visual-orbit { position: absolute; width: min(100%, 485px); aspect-ratio: 1; border: 1px solid rgba(196,181,253,.13); border-radius: 50%; transform: rotate(-17deg); }
+    .visual-orbit::before, .visual-orbit::after { content: ""; position: absolute; border: 1px solid rgba(196,181,253,.09); border-radius: 50%; inset: 23px; }
+    .visual-orbit::after { inset: 48px; border-style: dashed; opacity: .7; }
+    .portrait-card {
+      position: relative;
+      width: min(75%, 340px);
+      height: 425px;
+      overflow: hidden;
+      border: 1px solid rgba(215,198,255,.32);
+      border-radius: 190px 190px 30px 30px;
+      background: #211a30;
+      box-shadow: 0 32px 95px rgba(0,0,0,.45), 0 0 75px rgba(139,92,246,.13);
+      transform: translateY(-2px);
+    }
+    .portrait-card img { width: 100%; height: 100%; object-fit: cover; object-position: center 32%; filter: saturate(.75) contrast(1.04) brightness(.78); }
+    .portrait-card::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, rgba(12,8,20,.02) 40%, rgba(12,8,20,.78) 100%), linear-gradient(135deg, rgba(167,139,250,.13), transparent 52%); }
+    .portrait-topline { position: absolute; z-index: 2; left: 22px; right: 22px; top: 22px; display: flex; align-items: center; justify-content: space-between; color: rgba(255,255,255,.78); font-size: 8px; letter-spacing: 1.7px; text-transform: uppercase; }
+    .portrait-topline span:last-child { padding: 6px 9px; border: 1px solid rgba(255,255,255,.23); border-radius: 99px; background: rgba(10,7,18,.22); }
+    .portrait-caption { position: absolute; z-index: 2; left: 26px; right: 26px; bottom: 25px; }
+    .portrait-caption span { color: #d5c8f8; font-size: 8px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .portrait-caption strong { display: block; margin-top: 7px; font-family: "Space Grotesk", sans-serif; font-size: 21px; font-weight: 600; letter-spacing: -.6px; }
+    .floating-chip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid rgba(211,195,255,.2); border-radius: 15px; background: rgba(25,19,38,.82); box-shadow: 0 18px 45px rgba(0,0,0,.28); backdrop-filter: blur(16px); }
+    .floating-chip svg { width: 17px; height: 17px; color: #c7b3ff; flex-shrink: 0; }
+    .floating-chip small { display: block; color: #9589a8; font-size: 8px; letter-spacing: .8px; }
+    .floating-chip strong { display: block; margin-top: 2px; color: #f0eaff; font-size: 10px; font-weight: 700; }
+    .chip-one { top: 90px; left: -1px; }
+    .chip-two { right: -7px; bottom: 84px; }
+    .visual-star { position: absolute; color: #d8c6ff; opacity: .65; font-size: 18px; }
+    .star-one { top: 61px; right: 70px; }
+    .star-two { left: 55px; bottom: 75px; font-size: 12px; }
+
+    /* Three-step experience */
+    .process-section {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 72px 0 78px;
+      border-top: 1px solid rgba(201,181,255,.1);
+      border-bottom: 1px solid rgba(201,181,255,.1);
+      background: linear-gradient(180deg, rgba(23,17,35,.76), rgba(13,10,21,.86));
+    }
+    .process-section::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 560px;
+      height: 300px;
+      left: 50%;
+      top: -210px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(139,92,246,.16);
+      filter: blur(70px);
+      pointer-events: none;
+    }
+    .process-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 30px;
+    }
+    .process-heading-copy { max-width: 610px; }
+    .process-heading h2 {
+      margin-top: 13px;
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(27px, 3.4vw, 39px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -1.45px;
+    }
+    .process-heading p {
+      max-width: 540px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .process-count {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      flex: 0 0 auto;
+      padding: 12px 15px;
+      border: 1px solid rgba(201,181,255,.17);
+      border-radius: 15px;
+      background: rgba(255,255,255,.025);
+    }
+    .process-count strong {
+      color: #d7c8ff;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .process-count span {
+      color: #a79ab9;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.6;
+      text-transform: uppercase;
+    }
+    .process-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .process-track::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 36px;
+      left: 9%;
+      right: 9%;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(167,139,250,.12), rgba(196,181,253,.48), rgba(232,121,249,.2));
+      pointer-events: none;
+    }
+    .process-card {
+      position: relative;
+      z-index: 1;
+      min-height: 208px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 21px 22px 17px;
+      border: 1px solid rgba(201,181,255,.15);
+      border-radius: 21px;
+      background: linear-gradient(145deg, rgba(32,25,48,.96), rgba(19,15,29,.98));
+      box-shadow: 0 17px 42px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.035);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .process-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      top: -115px;
+      right: -90px;
+      border-radius: 50%;
+      background: var(--card-glow, rgba(167,139,250,.17));
+      filter: blur(30px);
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .process-card::after {
+      content: attr(data-number);
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      color: rgba(218,205,255,.035);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 86px;
+      font-weight: 700;
+      line-height: .8;
+      letter-spacing: -7px;
+      pointer-events: none;
+    }
+    .process-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(196,181,253,.38);
+      box-shadow: 0 23px 52px rgba(0,0,0,.25), 0 0 34px rgba(139,92,246,.08);
+    }
+    .process-card--one { --card-glow: rgba(139,92,246,.2); }
+    .process-card--two { --card-glow: rgba(192,132,252,.2); }
+    .process-card--three { --card-glow: rgba(232,121,249,.17); }
+    .process-card-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .process-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .process-step-number {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(205,188,255,.36);
+      border-radius: 14px;
+      color: #e6dcff;
+      background: linear-gradient(145deg, rgba(167,139,250,.2), rgba(167,139,250,.045));
+      box-shadow: 0 0 0 5px rgba(167,139,250,.045);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .process-step-label {
+      color: #9386a8;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .process-icon {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(201,181,255,.13);
+      border-radius: 12px;
+      color: #c8b6fb;
+      background: rgba(255,255,255,.025);
+    }
+    .process-icon svg { width: 17px; height: 17px; }
+    .process-card-body { position: relative; z-index: 1; }
+    .process-card h3 {
+      color: #f2edfb;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -.35px;
+    }
+    .process-card p {
+      max-width: 265px;
+      margin-top: 8px;
+      color: #a99eb8;
+      font-size: 11px;
+      line-height: 1.75;
+    }
+    .process-card-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 17px;
+    }
+    .process-card-footer span:first-child {
+      color: #8f829f;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+    }
+    .process-mini-track {
+      width: 67px;
+      height: 3px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: rgba(201,181,255,.12);
+    }
+    .process-mini-track i {
+      display: block;
+      width: 33%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #a78bfa, #e879f9);
+    }
+    .process-card--two .process-mini-track i { width: 66%; }
+    .process-card--three .process-mini-track i { width: 100%; }
+
+    /* Analyzer section */
+    .analyzer-section { padding: 108px 0 112px; }
+    .section-heading { max-width: 650px; margin: 0 auto 42px; text-align: center; }
+    .section-heading .section-kicker { justify-content: center; }
+    .section-heading h2 { margin-top: 15px; font-family: "Space Grotesk", sans-serif; font-size: clamp(31px, 4vw, 45px); font-weight: 700; line-height: 1.2; letter-spacing: -1.7px; }
+    .section-heading p { max-width: 510px; margin: 13px auto 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); gap: 20px; align-items: stretch; }
+    .workspace-panel { position: relative; overflow: hidden; padding: 27px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(145deg, rgba(29,23,43,.92), rgba(18,14,28,.96)); box-shadow: var(--shadow); }
+    .workspace-panel::before { content: ""; position: absolute; width: 250px; height: 250px; right: -130px; top: -160px; border-radius: 50%; background: rgba(167,139,250,.12); filter: blur(15px); pointer-events: none; }
+    .panel-heading { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
+    .panel-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .panel-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(196,181,253,.19); border-radius: 12px; color: #c8b5ff; background: rgba(167,139,250,.08); }
+    .panel-icon svg { width: 17px; height: 17px; }
+    .panel-heading h3 { font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 800; letter-spacing: -.2px; }
+    .panel-heading p { margin-top: 3px; color: var(--muted-2); font-size: 9px; }
+    .step-tag { padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; color: #b6a6d2; font-size: 8px; font-weight: 800; letter-spacing: 1.4px; white-space: nowrap; }
+
+    /* Upload */
+    .upload-zone {
+      position: relative;
+      min-height: 255px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 27px 22px;
+      overflow: hidden;
+      border: 1px dashed rgba(190,160,255,.34);
+      border-radius: 19px;
+      background: radial-gradient(circle at 50% 25%, rgba(167,139,250,.11), transparent 58%), rgba(255,255,255,.014);
+      text-align: center;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .upload-zone.drag-over { border-color: #d5c4ff; background: rgba(167,139,250,.1); transform: scale(.995); }
+    .upload-symbol { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 17px; border: 1px solid rgba(196,181,253,.28); border-radius: 18px; color: #d2c2ff; background: linear-gradient(145deg, rgba(167,139,250,.16), rgba(232,121,249,.07)); box-shadow: 0 10px 30px rgba(139,92,246,.12); }
+    .upload-symbol svg { width: 24px; height: 24px; }
+    .upload-zone h4 { font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+    .upload-zone p { margin-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.8; }
+    .upload-zone p strong { color: #d9ccf8; font-weight: 700; }
+    .upload-divider { display: flex; align-items: center; gap: 12px; width: min(260px, 100%); margin: 18px 0 15px; color: #776d88; font-size: 8px; font-weight: 800; letter-spacing: 1.8px; }
+    .upload-divider::before, .upload-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .upload-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+    .button-secondary { min-height: 39px; padding: 0 15px; border-radius: 11px; font-size: 9px; }
+    .button-secondary svg { width: 14px; height: 14px; }
+    .button-quiet { min-height: 39px; padding: 0 15px; color: #c5bad7; border: 1px solid rgba(201,181,255,.12); background: rgba(255,255,255,.025); border-radius: 11px; font-size: 9px; }
+    .button-quiet:hover { color: white; }
+    .upload-note { margin-top: 15px; color: #776f85; font-size: 8px; letter-spacing: .3px; }
+    .file-input { display: none; }
+
+    .preview-card { display: none; align-items: center; gap: 13px; margin-top: 14px; padding: 12px; border: 1px solid rgba(167,139,250,.24); border-radius: 15px; background: rgba(167,139,250,.055); animation: riseIn .3s ease both; }
+    .preview-card.visible { display: flex; }
+    .preview-image { width: 55px; height: 55px; flex: 0 0 55px; border: 1px solid rgba(215,198,255,.25); border-radius: 11px; object-fit: cover; background: var(--surface-3); }
+    .preview-meta { min-width: 0; flex: 1; }
+    .preview-meta strong { display: block; overflow: hidden; color: #f1eaff; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-meta span { display: flex; align-items: center; gap: 6px; margin-top: 5px; color: var(--success); font-size: 8px; font-weight: 700; letter-spacing: .3px; }
+    .preview-meta span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px rgba(125,219,178,.7); }
+    .preview-remove { width: 31px; height: 31px; flex: 0 0 31px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #b4a9c4; background: transparent; font-size: 17px; transition: .2s ease; }
+    .preview-remove:hover { border-color: rgba(242,154,171,.5); color: var(--danger); background: rgba(242,154,171,.07); }
+
+    /* The two actions intentionally remain hidden until an image is selected. */
+    .action-row { display: none; align-items: center; gap: 10px; margin-top: 17px; animation: riseIn .28s ease both; }
+    .action-row.visible { display: flex; }
+    .button-analyze { min-height: 46px; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 0; border-radius: 12px; color: #160e25; background: linear-gradient(110deg, #c4b5fd, #e7a7f1); box-shadow: 0 8px 25px rgba(167,139,250,.18); font-size: 10px; font-weight: 900; letter-spacing: .7px; transition: transform .2s ease, box-shadow .2s ease; }
+    .button-analyze:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(167,139,250,.27); }
+    .button-analyze svg { width: 15px; height: 15px; }
+    .button-reset { min-height: 46px; padding: 0 17px; border: 1px solid rgba(201,181,255,.2); border-radius: 12px; color: #c5bad7; background: rgba(255,255,255,.025); font-size: 9px; font-weight: 800; letter-spacing: .6px; transition: .2s ease; }
+    .button-reset:hover { border-color: rgba(242,154,171,.45); color: #ffc2cc; background: rgba(242,154,171,.06); }
+    .notice { display: none; margin-top: 13px; padding: 11px 13px; border: 1px solid rgba(196,181,253,.22); border-radius: 11px; color: #d8caff; background: rgba(167,139,250,.07); font-size: 9px; line-height: 1.7; }
+    .notice.visible { display: flex; align-items: center; gap: 12px; }
+    .notice.success { min-height: 80px; padding: 14px 18px; border-color: rgba(116,220,174,.28); color: #e2fff1; background: linear-gradient(105deg, rgba(54,166,117,.15), rgba(167,139,250,.07)); box-shadow: 0 8px 28px rgba(42,170,118,.08); font-size: 14px; font-weight: 650; letter-spacing: .1px; line-height: 1.5; animation: notice-arrive .48s cubic-bezier(.2,.8,.2,1) both; }
+    .notice.error { border-color: rgba(242,154,171,.25); color: #f4b5c0; background: rgba(242,154,171,.06); }
+
+    .notice-icon { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border: 1px solid rgba(116,220,174,.34); border-radius: 50%; color: #8ce8bb; background: rgba(82,205,145,.12); animation: check-pop .85s cubic-bezier(.18,.89,.32,1.28) both; }
+    .notice-icon svg { width: 29px; height: 29px; overflow: visible; }
+    .notice-icon path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: check-draw 1.2s .55s ease forwards; }
+    @keyframes check-pop { from { opacity: 0; transform: scale(.45) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    @keyframes check-draw { to { stroke-dashoffset: 0; } }
+    @keyframes notice-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .notice.success, .notice-icon, .notice-icon path { animation: none !important; } .notice-icon path { stroke-dashoffset: 0; } }
+
+    /* Results */
+    .results-panel { display: flex; flex-direction: column; }
+    .model-state { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid rgba(196,181,253,.22); border-radius: 99px; color: #d8caff; background: rgba(243,200,121,.055); font-size: 8px; font-weight: 800; letter-spacing: .6px; white-space: nowrap; }
+    .model-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--warning); }
+    .result-stage { flex: 1; min-height: 255px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 20px 21px; border: 1px solid rgba(201,181,255,.1); border-radius: 19px; background: radial-gradient(circle at 50% 22%, rgba(167,139,250,.095), transparent 55%), rgba(255,255,255,.012); text-align: center; }
+    .result-emblem { position: relative; width: 83px; height: 83px; display: grid; place-items: center; margin-bottom: 17px; border: 1px solid rgba(196,181,253,.35); border-radius: 50%; color: #d1c1ff; background: rgba(167,139,250,.07); box-shadow: 0 0 0 8px rgba(167,139,250,.035), 0 0 38px rgba(139,92,246,.12); }
+    .result-emblem svg { width: 29px; height: 29px; }
+    .result-emblem::after { content: ""; position: absolute; inset: -7px; border: 1px dashed rgba(196,181,253,.2); border-radius: 50%; animation: rotate 24s linear infinite; }
+    .result-stage h4 { font-family: "Space Grotesk", sans-serif; font-size: 14px; font-weight: 800; }
+    .result-stage p { max-width: 275px; margin-top: 7px; color: var(--muted); font-size: 9px; line-height: 1.8; }
+    .result-data { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 13px; }
+    .data-cell { padding: 12px 10px; border: 1px solid rgba(201,181,255,.1); border-radius: 12px; background: rgba(255,255,255,.018); }
+    .data-cell span { display: block; color: #887d98; font-size: 8px; }
+    .data-cell strong { display: block; margin-top: 5px; color: #d8c9f9; font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 800; }
+    .results-disclaimer { margin-top: 12px; color: #776d83; font-size: 8px; line-height: 1.65; text-align: center; }
+
+    /* About / How it works */
+    .about-section { padding: 30px 0 110px; }
+    .about-shell { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(35px, 7vw, 90px); align-items: start; padding: 46px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(135deg, rgba(32,24,47,.78), rgba(17,13,26,.88)); box-shadow: var(--shadow); }
+    .about-heading h2 { margin-top: 16px; font-family: "Space Grotesk", sans-serif; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.2; letter-spacing: -1.4px; }
+    .about-heading p { margin-top: 15px; color: var(--muted); font-size: 11px; line-height: 1.9; }
+    .about-points { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 25px; }
+    .about-point { display: flex; align-items: flex-start; gap: 11px; }
+    .point-check { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; border: 1px solid rgba(196,181,253,.2); border-radius: 8px; color: #c6b3ff; background: rgba(167,139,250,.08); }
+    .point-check svg { width: 12px; height: 12px; }
+    .about-point strong { display: block; color: #e9e2f5; font-size: 10px; font-weight: 800; }
+    .about-point p { margin-top: 5px; color: var(--muted-2); font-size: 9px; line-height: 1.7; }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--line); background: rgba(7,6,12,.4); }
+    .footer-inner { min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer-note { color: #82788f; font-size: 9px; }
+    .footer-brand { color: #c7b9e8; font-family: "Space Grotesk", sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; }
+
+    /* Camera modal */
+    .camera-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(5,4,9,.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .camera-modal.active { display: flex; }
+    .camera-dialog { width: min(560px, 100%); padding: 22px; border: 1px solid rgba(196,181,253,.28); border-radius: 23px; background: linear-gradient(145deg, #20182d, #100d19); box-shadow: 0 35px 100px rgba(0,0,0,.55); animation: riseIn .25s ease both; }
+    .camera-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+    .camera-header h3 { font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 800; }
+    .camera-header p { margin-top: 4px; color: var(--muted-2); font-size: 9px; }
+    .camera-close { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #c4b8d6; background: transparent; font-size: 18px; }
+    .camera-close:hover { border-color: var(--line-strong); color: white; }
+    .camera-stage { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid rgba(196,181,253,.18); border-radius: 16px; background: #07060b; }
+    .camera-stage video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scaleX(-1); }
+    .camera-guide { position: absolute; top: 10%; bottom: 10%; left: 29%; right: 29%; border: 1px solid rgba(220,204,255,.75); border-radius: 48% 48% 43% 43%; box-shadow: 0 0 0 999px rgba(5,4,9,.12), 0 0 24px rgba(167,139,250,.13); pointer-events: none; }
+    .camera-scanline { position: absolute; left: 29%; right: 29%; height: 1px; background: linear-gradient(90deg, transparent, #e3d5ff, transparent); box-shadow: 0 0 13px rgba(213,196,255,.8); animation: scan 3.2s ease-in-out infinite alternate; pointer-events: none; }
+    .camera-tip { margin: 13px 0 16px; color: var(--muted); font-size: 9px; line-height: 1.7; text-align: center; }
+    .camera-actions { display: flex; justify-content: center; gap: 10px; }
+    .camera-actions .button-primary, .camera-actions .button-secondary { min-height: 43px; min-width: 145px; border-radius: 12px; }
+
+    @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes scan { from { top: 14%; } to { top: 86%; } }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr .82fr; gap: 25px; padding-top: 64px; }
+      .hero h1 { font-size: clamp(43px, 5.3vw, 62px); letter-spacing: -3px; }
+      .portrait-card { width: 78%; height: 390px; }
+      .chip-one { left: -12px; }
+      .chip-two { right: -13px; }
+      .workspace { grid-template-columns: 1fr; }
+      .result-stage { min-height: 215px; }
+      .about-shell { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .container { width: min(var(--max-width), calc(100% - 34px)); }
+      .nav-shell { min-height: 72px; gap: 12px; }
+      .main-nav { gap: 16px; }
+      .main-nav a { font-size: 10px; }
+      .nav-action { min-height: 37px; padding: 0 12px; font-size: 9px; }
+      .nav-action svg { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 58px; padding-bottom: 65px; gap: 42px; }
+      .hero-copy { max-width: 610px; }
+      .hero h1 { font-size: clamp(47px, 10vw, 67px); }
+      .hero-description { max-width: 540px; font-size: 12px; }
+      .hero-visual { min-height: 415px; }
+      .portrait-card { width: min(72%, 310px); height: 375px; }
+      .visual-orbit { width: min(100%, 410px); }
+      .analyzer-section { padding: 82px 0; }
+      .workspace-panel { padding: 20px; border-radius: 22px; }
+      .about-section { padding-bottom: 75px; }
+      .about-shell { padding: 27px 22px; }
+    }
+    @media (max-width: 470px) {
+      .brand-name strong { font-size: 12px; }
+      .brand-name span { font-size: 7px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-mark svg { width: 22px; height: 22px; }
+      .main-nav { gap: 11px; }
+      .main-nav a { font-size: 9px; }
+      .nav-action { padding: 0 10px; font-size: 8px; }
+      .hero-label { font-size: 8px; letter-spacing: 1.2px; }
+      .hero h1 { letter-spacing: -2.7px; }
+      .hero-cta-row { align-items: stretch; flex-direction: column; }
+      .hero-cta-row a { width: 100%; }
+      .hero-proof { margin-top: 25px; }
+      .hero-visual { min-height: 365px; }
+      .portrait-card { height: 335px; }
+      .chip-one { top: 47px; left: -3px; }
+      .chip-two { right: -2px; bottom: 43px; }
+      .floating-chip { padding: 9px 10px; }
+      .floating-chip small { font-size: 7px; }
+      .floating-chip strong { font-size: 9px; }
+      .panel-heading { align-items: flex-start; }
+      .step-tag { font-size: 7px; }
+      .upload-zone { min-height: 245px; padding-inline: 14px; }
+      .action-row { align-items: stretch; flex-direction: column; }
+      .button-analyze, .button-reset { width: 100%; }
+      .result-data { gap: 6px; }
+      .data-cell { padding: 10px 6px; }
+      .data-cell span { font-size: 7px; }
+      .data-cell strong { font-size: 12px; }
+      .about-points { grid-template-columns: 1fr; }
+      .footer-inner { min-height: 85px; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
+      .camera-dialog { padding: 15px; }
+      .camera-actions { flex-direction: column; }
+      .camera-actions button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+    /* Final visual polish: process cards and image-input frame. */
+    .workspace-panel[aria-labelledby="inputTitle"] {
+      border-color: rgba(196,181,253,.2);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(167,139,250,.12), transparent 42%),
+        linear-gradient(145deg, rgba(31,24,47,.97), rgba(17,13,27,.98));
+      box-shadow: 0 26px 80px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.045);
+    }
+    .workspace-panel[aria-labelledby="inputTitle"]::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 28px;
+      width: 92px;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #a78bfa, #e879f9, transparent);
+      pointer-events: none;
+    }
+    .upload-zone {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(145deg, rgba(28,22,43,.96), rgba(17,13,27,.94)) padding-box,
+        linear-gradient(135deg, rgba(210,192,255,.45), rgba(167,139,250,.12) 48%, rgba(232,121,249,.32)) border-box;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 14px 38px rgba(0,0,0,.16);
+    }
+    .upload-zone::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(201,181,255,.075);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+    .upload-zone::after {
+      content: "";
+      position: absolute;
+      top: -88px;
+      right: -75px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(190,160,255,.16), rgba(190,160,255,0) 70%);
+      pointer-events: none;
+    }
+    .upload-zone > * { position: relative; z-index: 1; }
+    .upload-zone.drag-over {
+      border-color: transparent;
+      background:
+        linear-gradient(145deg, rgba(42,31,62,.98), rgba(23,17,36,.98)) padding-box,
+        linear-gradient(135deg, rgba(230,214,255,.75), rgba(167,139,250,.55), rgba(232,121,249,.6)) border-box;
+      box-shadow: 0 0 0 4px rgba(167,139,250,.06), 0 18px 42px rgba(0,0,0,.22);
+    }
+    .upload-symbol {
+      position: relative;
+      border-color: rgba(211,195,255,.43);
+      background: linear-gradient(145deg, rgba(167,139,250,.22), rgba(232,121,249,.10));
+      box-shadow: 0 12px 32px rgba(139,92,246,.17), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .upload-symbol::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border: 1px solid rgba(196,181,253,.15);
+      border-radius: 23px;
+      pointer-events: none;
+    }
+    .upload-zone h4 { text-shadow: 0 2px 20px rgba(196,181,253,.12); }
+
+    @media (max-width: 850px) {
+      .process-section { padding: 62px 0 66px; }
+      .process-heading { align-items: flex-start; }
+      .process-track { grid-template-columns: 1fr; gap: 12px; }
+      .process-track::before { top: 28px; bottom: 28px; left: 43px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, rgba(167,139,250,.55), rgba(232,121,249,.18)); }
+      .process-card { min-height: 165px; padding: 19px 21px 15px; }
+      .process-card-head { margin-bottom: 17px; }
+    }
+    @media (max-width: 560px) {
+      .process-heading { flex-direction: column; gap: 17px; }
+      .process-heading h2 { font-size: 29px; }
+      .process-count { padding: 9px 12px; }
+      .process-card { min-height: 158px; }
+    }
+
+
+    /* Refinements requested: readable typography, numeric consistency and progressive workspace. */
+    body { font-family: "Plus Jakarta Sans", sans-serif; }
+    .hero h1, .brand-mark, .brand-name strong, .panel-heading h3,
+    .upload-zone h4, .result-stage h4, .about-heading h2,
+    .portrait-caption strong, .data-cell strong, .process-number {
+      font-family: "Space Grotesk", sans-serif;
+    }
+    .process-number, .data-cell strong, .step-tag, .brand-mark {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Improve the readability of secondary labels without changing the overall visual language. */
+    .section-kicker { font-size: 11px; }
+    .brand-name span { font-size: 9px; }
+    .main-nav a { font-size: 13px; }
+    .nav-action { font-size: 12px; }
+    .hero-label { font-size: 10px; }
+    .hero-description { font-size: 15px; }
+    .hero-proof { font-size: 11px; }
+    .portrait-topline { font-size: 10px; }
+    .portrait-caption span { font-size: 10px; }
+    .floating-chip small { font-size: 10px; }
+    .floating-chip strong { font-size: 11px; }
+    .process-number { font-size: 13px; }
+    .process-item strong { font-size: 12px; }
+    .process-item span:last-child { font-size: 11px; }
+    .section-heading p { font-size: 13px; }
+    .panel-heading h3 { font-size: 14px; }
+    .panel-heading p { font-size: 11px; }
+    .step-tag { font-size: 10px; }
+    .upload-zone p { font-size: 12px; }
+    .upload-divider { font-size: 10px; }
+    .upload-note { font-size: 10px; }
+    .preview-meta strong { font-size: 12px; }
+    .preview-meta span { font-size: 10px; }
+    .button-analyze { font-size: 12px; }
+    .button-reset { font-size: 11px; }
+    .notice { font-size: 11px; }
+    .model-state { font-size: 10px; }
+    .result-stage h4 { font-size: 15px; }
+    .result-stage p { font-size: 11px; }
+    .data-cell span { font-size: 10px; }
+    .data-cell strong { font-size: 15px; }
+    .results-disclaimer { font-size: 10px; }
+    .about-heading p { font-size: 13px; }
+    .about-point strong { font-size: 12px; }
+    .about-point p { font-size: 11px; }
+    .footer-note { font-size: 11px; }
+    .footer-brand { font-size: 11px; }
+    .camera-header h3 { font-size: 16px; }
+    .camera-header p, .camera-tip { font-size: 11px; }
+
+    /* Initially show only Image Input and give it a calm, focused width. */
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 820px;
+      margin-inline: auto;
+      transition: max-width .35s ease;
+    }
+    .workspace:not(.has-image) .workspace-panel {
+      padding: 34px;
+    }
+    .workspace:not(.has-image) .upload-zone {
+      min-height: 300px;
+    }
+    .results-panel { display: none; }
+    .workspace.has-image {
+      max-width: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
+    }
+    .workspace.has-image .results-panel {
+      display: flex;
+      animation: riseIn .35s ease both;
+    }
+
+    /* Larger, clearer and more inviting upload/camera controls. */
+    .upload-actions { gap: 12px; }
+    .upload-actions .button-secondary,
+    .upload-actions .button-quiet {
+      min-height: 49px;
+      padding: 0 21px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .1px;
+    }
+    .upload-actions .button-secondary {
+      color: #181025;
+      border: 1px solid rgba(239,225,255,.5);
+      background: linear-gradient(115deg, #d6c7ff 0%, #efb8f0 100%);
+      box-shadow: 0 9px 24px rgba(167,139,250,.2), inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    .upload-actions .button-secondary:hover {
+      border-color: rgba(255,255,255,.85);
+      background: linear-gradient(115deg, #e2d7ff 0%, #f5c8f2 100%);
+      box-shadow: 0 13px 30px rgba(167,139,250,.28);
+      transform: translateY(-2px);
+    }
+    .upload-actions .button-quiet {
+      color: #eee7fb;
+      border: 1px solid rgba(201,181,255,.28);
+      background: linear-gradient(145deg, rgba(167,139,250,.15), rgba(232,121,249,.07));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .upload-actions .button-quiet:hover {
+      color: #fff;
+      border-color: rgba(216,196,255,.62);
+      background: linear-gradient(145deg, rgba(167,139,250,.25), rgba(232,121,249,.12));
+      box-shadow: 0 10px 26px rgba(139,92,246,.14);
+      transform: translateY(-2px);
+    }
+    .upload-actions button:focus-visible,
+    .button-analyze:focus-visible,
+    .button-reset:focus-visible,
+    .preview-remove:focus-visible,
+    .nav-action:focus-visible,
+    .button-primary:focus-visible,
+    .button-secondary:focus-visible,
+    .button-quiet:focus-visible {
+      outline: 2px solid #e4d7ff;
+      outline-offset: 3px;
+    }
+    .button-analyze { min-height: 50px; border-radius: 14px; }
+    .button-reset { min-height: 50px; border-radius: 14px; padding-inline: 21px; }
+
+    @media (max-width: 980px) {
+      .workspace.has-image { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .workspace:not(.has-image) .workspace-panel { padding: 22px; }
+      .workspace:not(.has-image) .upload-zone { min-height: 275px; }
+      .upload-actions .button-secondary,
+      .upload-actions .button-quiet { min-height: 47px; padding-inline: 16px; font-size: 11px; }
+    }
+    @media (max-width: 470px) {
+      .main-nav a { font-size: 10px; }
+      .brand-name span { font-size: 8px; }
+      .hero-proof { font-size: 10px; }
+    }
+
+  
+
+    /* Image Input — refined editorial upload surface */
+    .workspace-panel[aria-labelledby="inputTitle"] {
+      border-color: rgba(196,181,253,.19);
+      background:
+        radial-gradient(ellipse at 5% 0%, rgba(167,139,250,.13), transparent 43%),
+        linear-gradient(145deg, rgba(29,23,43,.96), rgba(15,12,24,.99));
+      box-shadow: 0 28px 85px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.055);
+    }
+
+    .workspace-panel[aria-labelledby="inputTitle"]::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 28px;
+      width: 105px;
+      height: 2px;
+      border-radius: 0 0 5px 5px;
+      background: linear-gradient(90deg, #c4b5fd, #e879f9, transparent);
+      pointer-events: none;
+    }
+
+    .workspace-panel[aria-labelledby="inputTitle"] .panel-icon {
+      width: 39px;
+      height: 39px;
+      border-color: rgba(205,188,255,.28);
+      border-radius: 13px;
+      color: #d9caff;
+      background: linear-gradient(145deg, rgba(167,139,250,.17), rgba(232,121,249,.055));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 7px 22px rgba(139,92,246,.1);
+    }
+
+    .workspace-panel[aria-labelledby="inputTitle"] .panel-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .upload-zone {
+      position: relative;
+      isolation: isolate;
+      min-height: 300px;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 17px 21px 15px;
+      overflow: hidden;
+      border: 1px solid rgba(198,179,239,.19);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 50% 33%, rgba(133,99,207,.12), transparent 49%),
+        linear-gradient(145deg, rgba(29,23,43,.98), rgba(17,13,27,.98));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.055),
+        inset 0 0 0 1px rgba(255,255,255,.012),
+        0 18px 42px rgba(0,0,0,.2);
+      text-align: center;
+      transition: border-color .25s ease, box-shadow .25s ease, background .25s ease, transform .25s ease;
+    }
+
+    .upload-zone::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      opacity: .22;
+      background-image:
+        linear-gradient(rgba(220,207,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(220,207,255,.055) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse at 50% 38%, black, transparent 78%);
+      pointer-events: none;
+    }
+
+    .upload-zone::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 250px;
+      height: 180px;
+      left: 50%;
+      top: 35px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(147,112,219,.12);
+      filter: blur(55px);
+      pointer-events: none;
+    }
+
+    .upload-zone.drag-over {
+      border-color: rgba(219,204,255,.72);
+      background:
+        radial-gradient(ellipse at 50% 33%, rgba(167,139,250,.2), transparent 54%),
+        linear-gradient(145deg, rgba(37,28,56,.99), rgba(20,15,33,.99));
+      box-shadow: 0 0 0 4px rgba(167,139,250,.07), 0 20px 50px rgba(0,0,0,.27);
+      transform: translateY(-2px);
+    }
+
+    .upload-topline {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .upload-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #a99abf;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+    }
+
+    .upload-eyebrow i {
+      width: 6px;
+      height: 6px;
+      display: inline-block;
+      border-radius: 50%;
+      background: #b89cff;
+      box-shadow: 0 0 10px rgba(184,156,255,.7);
+    }
+
+    .upload-index {
+      color: #746a84;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .upload-index b {
+      color: #d7c7ff;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upload-art {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin: 19px auto 12px;
+      isolation: isolate;
+    }
+
+    .upload-art::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      z-index: -1;
+      border-radius: 21px;
+      background: radial-gradient(circle, rgba(167,139,250,.2), rgba(167,139,250,0) 72%);
+      filter: blur(9px);
+    }
+
+    .upload-art-back {
+      position: absolute;
+      width: 44px;
+      height: 53px;
+      border: 1px solid rgba(194,174,238,.25);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(86,66,123,.48), rgba(31,24,48,.4));
+    }
+
+    .upload-art-back-one {
+      transform: translate(-7px, 3px) rotate(-11deg);
+      opacity: .65;
+    }
+
+    .upload-art-back-two {
+      transform: translate(7px, 1px) rotate(10deg);
+      opacity: .8;
+    }
+
+    .upload-art-card {
+      width: 48px;
+      height: 57px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(222,210,255,.62);
+      border-radius: 12px;
+      color: #e1d6ff;
+      background: linear-gradient(155deg, #302448, #1b1529 75%);
+      box-shadow: 0 9px 24px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14);
+      transform: rotate(-2deg);
+    }
+
+    .upload-art-card svg { width: 39px; height: 39px; }
+
+    .upload-art-plus {
+      position: absolute;
+      right: -4px;
+      bottom: -1px;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #21192f;
+      border-radius: 50%;
+      color: #171020;
+      background: linear-gradient(145deg, #dfd2ff, #eeb8f1);
+      box-shadow: 0 4px 13px rgba(167,139,250,.3);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .upload-art-spark {
+      position: absolute;
+      top: 1px;
+      right: -6px;
+      color: #e9c8ff;
+      font-size: 11px;
+      text-shadow: 0 0 12px rgba(232,121,249,.8);
+    }
+
+    .upload-copy { max-width: 100%; }
+
+    .upload-overline {
+      display: block;
+      margin-bottom: 5px;
+      color: #9f8cbe;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+    }
+
+    .upload-zone h4 {
+      color: #f3effb;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.45px;
+      text-shadow: none;
+    }
+
+    .upload-zone p {
+      max-width: 390px;
+      margin: 6px auto 0;
+      color: #a99eb9;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .upload-zone p strong {
+      color: #ded2fa;
+      font-weight: 700;
+    }
+
+    .upload-divider {
+      width: min(285px, 100%);
+      gap: 11px;
+      margin: 13px 0 12px;
+      color: #8c819d;
+      font-size: 8px;
+      letter-spacing: 1.45px;
+    }
+
+    .upload-divider::before,
+    .upload-divider::after {
+      background: linear-gradient(90deg, transparent, rgba(201,181,255,.22));
+    }
+
+    .upload-divider::after {
+      background: linear-gradient(90deg, rgba(201,181,255,.22), transparent);
+    }
+
+    .upload-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      color: #8b8099;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .8px;
+    }
+
+    .upload-note i {
+      width: 3px;
+      height: 3px;
+      display: inline-block;
+      border-radius: 50%;
+      background: #ab98d0;
+    }
+
+    @media (max-width: 700px) {
+      .upload-zone { min-height: 275px; padding: 15px 14px 13px; }
+      .upload-art { margin-top: 16px; }
+      .upload-zone h4 { font-size: 16px; }
+      .upload-zone p { font-size: 10px; }
+    }
+
+  
+
+    /* Result preview and readable analysis metrics */
+    /* Once a photo is selected, give the image the full stage width.
+       Keep the explanatory copy compact and place it directly underneath. */
+    .result-stage.has-photo {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 0;
+      padding: 18px;
+      text-align: center;
+    }
+    .result-photo-frame {
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(196,181,253,.22);
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(167,139,250,.10), rgba(255,255,255,.018));
+      box-shadow: 0 14px 38px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .result-photo-frame[hidden] { display: none !important; }
+    .result-photo { width: 100%; height: auto; max-height: 430px; object-fit: contain; display: block; }
+    .result-stage-copy { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .result-stage.has-photo .result-emblem { display: none; }
+    .result-stage.has-photo h4 { margin-top: 1px; font-size: 13px; line-height: 1.35; font-weight: 700; }
+    .result-stage.has-photo p { max-width: 100%; margin-top: 3px; font-size: 9px; line-height: 1.55; color: #a99dbb; }
+    .aurel-result-data { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .aurel-result-data .data-cell { min-height: 96px; padding: 17px 15px; border-color: rgba(196,181,253,.16); background: linear-gradient(145deg, rgba(167,139,250,.07), rgba(255,255,255,.025)); }
+    .aurel-result-data .data-cell span { font-size: 11px; line-height: 1.45; color: #a99dbb; }
+    .aurel-result-data .data-cell strong { margin-top: 9px; font-size: clamp(17px, 1.55vw, 22px); line-height: 1.25; color: #e1d7ff; }
+    .aurel-result-data .data-cell:first-child strong { color: #c4b5fd; }
+    .results-disclaimer { font-size: 10px; }
+    @media (min-width: 900px) { .aurel-result-data { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px) {
+      .result-stage.has-photo { gap: 9px; padding: 13px; }
+      .result-photo { max-height: 360px; }
+      .result-stage.has-photo .result-stage-copy { align-items: center; }
+      .aurel-result-data { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .aurel-result-data .data-cell { min-height: 88px; padding: 14px 12px; }
+    }
+    @media (max-width: 390px) {
+      .aurel-result-data .data-cell span { font-size: 10px; }
+      .aurel-result-data .data-cell strong { font-size: 16px; }
+    }
+
+
+    /* Independent Age and Style analysis modes. */
+    .mode-tabs { display:flex; justify-content:center; gap:12px; margin:0 auto 34px; }
+    .mode-tab { display:flex; align-items:center; gap:12px; min-width:230px; padding:13px 18px; border:1px solid var(--line); border-radius:16px; color:var(--muted); background:rgba(255,255,255,.025); text-align:left; transition:.2s ease; }
+    .mode-tab:hover { border-color:var(--line-strong); background:rgba(167,139,250,.07); }
+    .mode-tab.active { border-color:rgba(196,181,253,.48); color:var(--text); background:linear-gradient(135deg,rgba(167,139,250,.17),rgba(232,121,249,.07)); box-shadow:0 10px 30px rgba(139,92,246,.1); }
+    .mode-tab-icon { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; color:#d7c7ff; background:rgba(167,139,250,.1); font-size:20px; }
+    .mode-tab strong,.mode-tab small { display:block; }
+    .mode-tab strong { font-size:12px; font-weight:800; }
+    .mode-tab small { margin-top:4px; color:var(--muted-2); font-size:9px; }
+    .mode-pane[hidden] { display:none !important; }
+    /* Refined style-analysis score presentation and readable result typography. */
+    .style-score-overview { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; gap:7px; margin-top:18px; padding:25px 20px 22px; border:1px solid rgba(196,181,253,.28); border-radius:20px; background:radial-gradient(ellipse at 50% -25%,rgba(167,139,250,.24),transparent 68%),linear-gradient(145deg,rgba(167,139,250,.13),rgba(232,121,249,.045) 58%,rgba(255,255,255,.018)); box-shadow:0 14px 36px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.06); text-align:center; }
+    .style-score-overview::before { content:""; position:absolute; width:190px; height:190px; border:1px solid rgba(196,181,253,.09); border-radius:50%; top:-125px; left:calc(50% - 95px); pointer-events:none; }
+    .style-score-overview[hidden] { display:none !important; }
+    .style-score-overview span { color:#b9a9d0; font-size:11px; font-weight:800; letter-spacing:2px; }
+    .style-score-overview strong { color:#e5d9ff; font:800 clamp(42px,5vw,54px)/1.08 "Space Grotesk",sans-serif; letter-spacing:-1.8px; text-shadow:0 4px 24px rgba(167,139,250,.2); }
+    .style-score-overview small { color:#b8abc9; font-size:13px; }
+    .style-result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:16px; }
+    .style-score-cell { position:relative; overflow:hidden; min-height:112px; padding:17px 18px 15px; border:1px solid rgba(201,181,255,.17); border-radius:16px; background:linear-gradient(145deg,rgba(167,139,250,.075),rgba(255,255,255,.025) 58%,rgba(255,255,255,.012)); box-shadow:0 8px 22px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035); transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+    .style-score-cell::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:linear-gradient(180deg,#c4b5fd,#a78bfa 55%,#d8b4fe); opacity:.8; }
+    .style-score-cell:hover { transform:translateY(-2px); border-color:rgba(196,181,253,.34); background:linear-gradient(145deg,rgba(167,139,250,.12),rgba(255,255,255,.035)); }
+    .style-score-cell span { display:block; color:#b8acc8; font-size:12px; font-weight:600; line-height:1.45; letter-spacing:.1px; }
+    .style-score-cell strong { display:block; margin-top:8px; color:#e3d7ff; font:800 23px/1.1 "Space Grotesk",sans-serif; letter-spacing:-.5px; }
+    .style-score-cell .score-track { display:block; overflow:hidden; height:6px; margin-top:13px; border-radius:99px; background:rgba(255,255,255,.075); }
+    .style-score-cell .score-track > i { display:block; height:100%; width:var(--score-width,0%); border-radius:inherit; background:linear-gradient(90deg,#8b5cf6,#c4b5fd 62%,#e9d5ff); box-shadow:0 0 12px rgba(167,139,250,.35); }
+    .style-score-cell.is-na { min-height:96px; background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012)); }
+    .style-score-cell.is-na::before { background:linear-gradient(180deg,#8d829d,#62586f); }
+    .style-score-cell.is-na strong { color:#b4a9c2; font:700 14px/1.35 "Plus Jakarta Sans",sans-serif; letter-spacing:0; }
+    .style-score-cell.is-na .score-track { display:none; }
+    .style-insights { margin-top:17px; padding:20px; border:1px solid rgba(201,181,255,.16); border-radius:17px; background:linear-gradient(145deg,rgba(167,139,250,.055),rgba(255,255,255,.018)); }
+    .style-insights[hidden] { display:none !important; }
+    .style-insights h4 { color:#eee7fa; font-size:15px; font-weight:750; margin-bottom:9px; }
+    .style-insights ul { padding-left:19px; color:#c1b6d0; font-size:13px; line-height:1.85; }
+    .style-insights ul + h4 { margin-top:17px; }
+    .style-insights p { margin-top:16px; padding-top:14px; border-top:1px solid rgba(201,181,255,.12); color:#b8adc7; font-size:13px; line-height:1.85; }
+    .results-disclaimer { margin-top:13px; color:#91869f; font-size:11px; line-height:1.7; }
+    .result-stage.has-photo h4 { margin-top:2px; font-size:16px; line-height:1.45; font-weight:750; }
+    .result-stage.has-photo p { max-width:680px; margin-top:5px; font-size:13px; line-height:1.75; color:#b8adc7; }
+    @media(max-width:620px) { .mode-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .mode-tab { min-width:0; padding:10px; gap:8px; } .mode-tab-icon { width:32px; height:32px; flex-basis:32px; } .mode-tab strong { font-size:10px; } .mode-tab small { font-size:8px; } .style-result-grid { grid-template-columns:1fr; gap:10px; } .style-score-cell { min-height:104px; padding:15px 16px 13px; } .style-score-cell span { font-size:12px; } .style-score-cell strong { font-size:22px; } .style-score-overview { padding:22px 16px 19px; } .style-insights { padding:16px; } .style-insights h4 { font-size:14px; } .style-insights ul,.style-insights p { font-size:12px; } }
+
+
+
+    /* CINEMATIC 3D EXPERIENCE — lightweight, progressive enhancement */
+    :root { --scene-depth: 900px; }
+    body { background-color: #0b0913; }
+    .ambient-canvas { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; opacity: .72; }
+    .ambient-vignette { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 42%, rgba(5,3,10,.36) 100%); }
+    main, .site-footer { position: relative; z-index: 1; }
+    .cinematic-progress { position: fixed; z-index: 120; top: 0; left: 0; width: 100%; height: 2px; background: rgba(167,139,250,.08); pointer-events: none; }
+    .cinematic-progress span { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg,#8b5cf6,#c4b5fd,#e879f9); box-shadow: 0 0 12px rgba(167,139,250,.55); }
+    .site-header { background: rgba(11,9,19,.66) !important; backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%); border-bottom-color: rgba(201,181,255,.11); transition: background .3s ease, border-color .3s ease; }
+    .site-header.is-scrolled { background: rgba(9,7,15,.88) !important; border-bottom-color: rgba(201,181,255,.2); }
+    main { perspective: var(--scene-depth); perspective-origin: 50% 30%; }
+    .hero { min-height: min(790px, calc(100svh - 75px)); padding-top: clamp(70px, 10vh, 120px); padding-bottom: clamp(80px, 12vh, 145px); position: relative; transform-style: preserve-3d; }
+    .hero-copy { transform: translateZ(34px); }
+    .hero-visual { transform-style: preserve-3d; perspective: 1200px; transition: transform .15s linear; }
+    .visual-orbit { transform: translateZ(-90px) rotate(-17deg); border-color: rgba(196,181,253,.19); box-shadow: 0 0 90px rgba(139,92,246,.055); }
+    .portrait-card { transform: translateZ(55px) rotateY(-7deg) rotateX(2deg); transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .7s ease; box-shadow: 0 45px 110px rgba(0,0,0,.48), 0 0 90px rgba(139,92,246,.14), 22px 18px 0 -17px rgba(197,181,255,.12); }
+    .hero-visual:hover .portrait-card { transform: translateZ(78px) rotateY(-2deg) rotateX(0); box-shadow: 0 48px 120px rgba(0,0,0,.5), 0 0 100px rgba(139,92,246,.18), 22px 18px 0 -17px rgba(197,181,255,.18); }
+    .floating-chip { transform: translateZ(125px); background: rgba(20,15,31,.72); border-color: rgba(211,195,255,.24); box-shadow: 0 22px 65px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
+    .chip-one { animation: chipFloatA 7s ease-in-out infinite; }
+    .chip-two { animation: chipFloatB 8s ease-in-out infinite; }
+    .visual-star { transform: translateZ(145px); text-shadow: 0 0 20px rgba(196,181,253,.5); }
+    .hero::after { content: ""; position: absolute; pointer-events: none; z-index: -1; width: 62%; height: 55%; right: -7%; top: 20%; border-radius: 50%; background: radial-gradient(circle, rgba(139,92,246,.11), transparent 68%); filter: blur(30px); }
+    .process-section, .analyzer-section, .about-section { transform-style: preserve-3d; position: relative; }
+    .process-section { background: linear-gradient(180deg, rgba(22,16,35,.72), rgba(12,9,19,.8)); }
+    .process-card { transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease; will-change: transform; }
+    .process-card:hover { transform: translateY(-7px) rotateX(2deg) rotateY(-2deg); border-color: rgba(201,181,255,.32); box-shadow: 0 30px 65px rgba(0,0,0,.28), 0 0 30px rgba(139,92,246,.06); }
+    .workspace-panel, .about-shell, .mode-tabs { transform-style: preserve-3d; }
+    .workspace-panel { box-shadow: 0 25px 70px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035); transition: border-color .3s ease, box-shadow .35s ease, transform .35s ease; }
+    .workspace-panel:hover { border-color: rgba(201,181,255,.23); box-shadow: 0 30px 80px rgba(0,0,0,.27), 0 0 35px rgba(139,92,246,.05), inset 0 1px 0 rgba(255,255,255,.04); }
+    .mode-tabs { box-shadow: 0 18px 60px rgba(0,0,0,.28); backdrop-filter: blur(18px); }
+    .about-shell { box-shadow: 0 28px 85px rgba(0,0,0,.23); }
+    [data-cinematic-reveal] { opacity: 0; transform: translateY(32px) rotateX(3deg); transition: opacity .75s ease, transform .8s cubic-bezier(.2,.65,.2,1); }
+    [data-cinematic-reveal].is-visible { opacity: 1; transform: translateY(0) rotateX(0); }
+    .process-card[data-cinematic-reveal] { transition-delay: var(--reveal-delay, 0ms); }
+    .section-kicker { text-shadow: 0 0 22px rgba(167,139,250,.12); }
+    .button-primary, .button-secondary, .nav-action, .button-quiet { transform-style: preserve-3d; }
+    .button-primary:hover { transform: translateY(-2px) translateZ(8px); }
+    .button-secondary:hover, .nav-action:hover { transform: translateY(-2px) translateZ(5px); }
+    @keyframes chipFloatA { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+    @keyframes chipFloatB { 0%,100% { translate: 0 0; } 50% { translate: 0 8px; } }
+    @media (max-width: 980px) { .hero { min-height: auto; } .hero-visual { transform: none !important; } }
+    @media (max-width: 700px) {
+      .ambient-canvas { opacity: .36; }
+      .hero { perspective: none; min-height: auto; }
+      .hero-copy, .portrait-card, .floating-chip { transform: none; }
+      .portrait-card { transform: translateZ(0); }
+      .process-card:hover, .workspace-panel:hover { transform: none; }
+      [data-cinematic-reveal] { transform: translateY(20px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      [data-cinematic-reveal] { opacity: 1; transform: none; }
+      .ambient-canvas { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/static/css/scene3d.css">
+  <link rel="stylesheet" href="/static/css/celebrity-match.css">
+  <link rel="stylesheet" href="/static/css/samples.css">
+</head>
+<body>
+  <div class="cinematic-progress" aria-hidden="true"><span id="cinematicProgress"></span></div>
+  <canvas class="scene-canvas" id="sceneCanvas" aria-hidden="true"></canvas>
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="#home" aria-label="AUREL AGE home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><defs><linearGradient id="bmg" x1="7" y1="5" x2="33" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ecff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><circle cx="20" cy="20" r="14.5" stroke="url(#bmg)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="66 25" transform="rotate(-60 20 20)"/><circle cx="20" cy="20" r="8.6" stroke="#c4b5fd" stroke-opacity=".72" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="34 20" transform="rotate(120 20 20)"/><circle cx="20" cy="20" r="2.8" fill="#f0abfc"/><circle cx="15" cy="6.6" r="2" fill="#e879f9"/></svg></span>
+        <span class="brand-name"><strong>AUREL AGE</strong><span>AI visual analysis</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#analyzer">Analyzer</a>
+        <a href="#about">About</a>
+      </nav>
+      <a class="nav-action" href="#analyzer">
+        Try the demo
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero" id="home" data-cinematic-scene>
+      <div class="hero-copy">
+        <div class="hero-label"><span class="live-dot"></span> A more thoughtful visual experience</div>
+        <h1>See beyond<br><span class="line-two gradient-text">the first glance.</span></h1>
+        <p class="hero-description">AUREL AGE brings two focused AI experiences together: estimate apparent age, explore visible facial characteristics and discover your celebrity look-alikes, or receive structured feedback on outfit coordination and personal style.</p>
+        <div class="hero-cta-row">
+          <a class="button-primary" href="#analyzer">
+            Start with a photo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="button-secondary" href="#about">How it works</a>
+        </div>
+        <div class="hero-proof">
+          <span class="proof-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span>Two dedicated analysis tools<br>Choose facial age and look-alike insights or outfit style feedback.</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Portrait preview artwork">
+        <div class="visual-orbit"></div>
+        <span class="visual-star star-one">✦</span>
+        <span class="visual-star star-two">✧</span>
+        <div class="portrait-card">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85" alt="Portrait used as visual artwork">
+          <div class="portrait-topline"><span>Visual study · 001</span><span>AUREL AGE</span></div>
+          <div class="portrait-caption"><span>Visual intelligence</span><strong>A new perspective.</strong></div>
+        </div>
+        <div class="floating-chip chip-one">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.1 2.4-3.2 5-3.2s4.2 1.1 5 3.2"/></svg>
+          <span><small>INPUT</small><strong>Portrait or outfit</strong></span>
+        </div>
+        <div class="floating-chip chip-two">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l2.2-6 3.6 12 2.2-6H20"/></svg>
+          <span><small>WORKFLOW</small><strong>Simple & clear</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="process-section" aria-label="How the experience works" data-cinematic-scene>
+      <div class="container">
+        <div class="process-heading">
+          <div class="process-heading-copy">
+            <span class="section-kicker">The experience</span>
+            <h2>Three steps. <span class="gradient-text">One clear journey.</span></h2>
+            <p>Choose a portrait for facial analysis or an outfit photo for style feedback, then review your results.</p>
+          </div>
+          <div class="process-count" aria-label="Three simple steps">
+            <strong>03</strong>
+            <span>Simple<br>steps</span>
+          </div>
+        </div>
+
+        <div class="process-track">
+          <article class="process-card process-card--one" data-cinematic-reveal data-number="01">
+            <div class="process-card-head">
+              <div class="process-step">
+                <span class="process-step-number">01</span>
+                <span class="process-step-label">Step one</span>
+              </div>
+              <span class="process-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+              </span>
+            </div>
+            <div class="process-card-body">
+              <h3>Add an image</h3>
+              <p>Choose a portrait for age analysis or an outfit photo for style analysis.</p>
+            </div>
+            <div class="process-card-footer">
+              <span>IMAGE SOURCE</span>
+              <span class="process-mini-track"><i></i></span>
+            </div>
+          </article>
+
+          <article class="process-card process-card--two" data-cinematic-reveal data-number="02">
+            <div class="process-card-head">
+              <div class="process-step">
+                <span class="process-step-number">02</span>
+                <span class="process-step-label">Step two</span>
+              </div>
+              <span class="process-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.1 2.4-3.2 5-3.2s4.2 1.1 5 3.2"/></svg>
+              </span>
+            </div>
+            <div class="process-card-body">
+              <h3>Review your image</h3>
+              <p>Check the preview before continuing.</p>
+            </div>
+            <div class="process-card-footer">
+              <span>IMAGE REVIEW</span>
+              <span class="process-mini-track"><i></i></span>
+            </div>
+          </article>
+
+          <article class="process-card process-card--three" data-cinematic-reveal data-number="03">
+            <div class="process-card-head">
+              <div class="process-step">
+                <span class="process-step-number">03</span>
+                <span class="process-step-label">Step three</span>
+              </div>
+              <span class="process-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg>
+              </span>
+            </div>
+            <div class="process-card-body">
+              <h3>Explore the result</h3>
+              <p>Explore estimated age, facial cues and celebrity look-alikes, or review outfit scores and styling insights.</p>
+            </div>
+            <div class="process-card-footer">
+              <span>MODEL INSIGHT</span>
+              <span class="process-mini-track"><i></i></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="analyzer-section" id="analyzer" data-cinematic-scene>
+      <div class="container">
+        <div class="mode-tabs" role="tablist" aria-label="Choose analysis type">
+          <button class="mode-tab active" id="ageModeTab" type="button" role="tab" aria-selected="true" aria-controls="ageModePane" data-mode="age">
+            <span class="mode-tab-icon">◉</span><span><strong>Age Analysis</strong><small>Age, expression & look-alikes</small></span>
+          </button>
+          <button class="mode-tab" id="styleModeTab" type="button" role="tab" aria-selected="false" aria-controls="styleModePane" data-mode="style">
+            <span class="mode-tab-icon">✧</span><span><strong>Style Analysis</strong><small>Outfit & fashion evaluation</small></span>
+          </button>
+        </div>
+
+        <div class="mode-pane" id="ageModePane" role="tabpanel" aria-labelledby="ageModeTab">
+        <div class="section-heading">
+          <span class="section-kicker">Age analysis workspace</span>
+          <h2>Start with a <span class="gradient-text">portrait.</span></h2>
+          <p>Choose an image or capture a new one. Your selected photo will appear below before you continue.</p>
+        </div>
+
+        <div class="workspace" id="workspace">
+          <section class="workspace-panel" aria-labelledby="inputTitle">
+            <div class="panel-heading">
+              <div class="panel-title-wrap">
+                <span class="panel-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.5 8V5.5A1.5 1.5 0 0 1 6 4h2.5M19.5 8V5.5A1.5 1.5 0 0 0 18 4h-2.5M4.5 16v2.5A1.5 1.5 0 0 0 6 20h2.5M19.5 16v2.5A1.5 1.5 0 0 1 18 20h-2.5"/>
+                    <circle cx="12" cy="10" r="3"/>
+                    <path d="M7.5 17c.8-2 2.3-3 4.5-3s3.7 1 4.5 3"/>
+                  </svg>
+                </span>
+                <div><h3 id="inputTitle">Image input</h3><p>Choose how you want to begin</p></div>
+              </div>
+              <span class="step-tag">STEP 01</span>
+            </div>
+
+            <div class="upload-zone" id="uploadZone">
+              <div class="upload-topline">
+                <span class="upload-eyebrow"><i></i> PORTRAIT INPUT</span>
+                <span class="upload-index">IMAGE <b>01</b></span>
+              </div>
+
+              <div class="upload-art" aria-hidden="true">
+                <span class="upload-art-back upload-art-back-one"></span>
+                <span class="upload-art-back upload-art-back-two"></span>
+                <span class="upload-art-card">
+                  <svg viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                    <rect x="10.5" y="7.5" width="35" height="41" rx="8" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="28" cy="22" r="6" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M17.5 41c1.7-6.1 5.2-9.2 10.5-9.2s8.8 3.1 10.5 9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M15 14h4M15 14v4M41 14h-4M41 14v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>
+                  </svg>
+                </span>
+                <span class="upload-art-plus">+</span>
+                <span class="upload-art-spark">✦</span>
+              </div>
+
+              <div class="upload-copy">
+                <span class="upload-overline">LET'S GET STARTED</span>
+                <h4>Add your portrait</h4>
+                <p>Drag and drop your image here, or choose one of the options below.</p>
+              </div>
+
+              <div class="upload-divider"><span>CHOOSE YOUR METHOD</span></div>
+
+              <div class="upload-actions">
+                <button class="button-secondary" type="button" id="browseButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Z"/></svg>Browse images</button>
+                <button class="button-quiet" type="button" id="openCameraButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>Open camera</button>
+              </div>
+
+              <span class="upload-note">JPG, PNG or WEBP <i></i> MAX 12 MB</span>
+            </div>
+
+            <input class="file-input" type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif">
+
+            <div class="preview-card" id="previewCard" aria-live="polite">
+              <img class="preview-image" id="previewImage" src="" alt="Selected image preview">
+              <div class="preview-meta"><strong id="previewName">Selected portrait</strong><span>Image ready to review</span></div>
+              <button class="preview-remove" id="removeImageButton" type="button" aria-label="Remove selected image" title="Remove image">×</button>
+            </div>
+
+            <div class="action-row" id="actionRow" aria-hidden="true">
+              <button class="button-analyze" id="analyzeButton" type="button">ANALYZE IMAGE <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              <button class="button-reset" id="resetButton" type="button">RESET</button>
+            </div>
+
+            <div class="notice" id="notice" role="status" aria-live="polite"></div>
+          </section>
+
+          <section class="workspace-panel results-panel" aria-labelledby="resultsTitle">
+            <div class="panel-heading">
+              <div class="panel-title-wrap">
+                <span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg></span>
+                <div><h3 id="resultsTitle">Analysis result</h3><p>Your result will appear in this space</p></div>
+              </div>
+              <span class="step-tag">STEP 02</span>
+            </div>
+
+            <div class="result-stage" id="resultStage">
+              <div class="result-photo-frame" id="resultPhotoFrame" hidden>
+                <img class="result-photo" id="resultPhoto" src="" alt="Large preview of the selected portrait">
+              </div>
+              <div class="result-stage-copy">
+              <div class="result-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.9 1.8 5.1 1.8 7 0M9 9.5h.01M15 9.5h.01"/><path d="M12 3.5v2M20.5 12h-2"/></svg></div>
+              <h4 id="resultHeadline">Your result starts here</h4>
+              <p id="resultDescription">Add a portrait to begin. Your local AI analysis will report an estimated age, model-classified sex, visible facial expression and estimated eye color.</p>
+              </div>
+            </div>
+
+            <div class="result-data aurel-result-data">
+              <div class="data-cell"><span>Estimated age</span><strong id="ageValue">—</strong></div>
+              <div class="data-cell"><span>Apparent sex</span><strong id="sexValue">—</strong></div>
+              <div class="data-cell"><span>Facial expression</span><strong id="emotionValue">—</strong></div>
+              <div class="data-cell"><span>Expression confidence</span><strong id="confidence">—</strong></div>
+              <div class="data-cell"><span>Estimated eye color</span><strong id="eyeColorValue">—</strong></div>
+            </div>
+            <section class="cm" id="celebMatch" hidden aria-labelledby="celebTitle">
+              <div class="cm-head"><h4 id="celebTitle">Celebrity look-alike</h4><span>Computed on this device</span></div>
+              <p class="cm-status" id="celebStatus" role="status" aria-live="polite" hidden></p>
+              <div class="cm-grid" id="celebGrid"></div>
+              <p class="cm-note" id="celebNote" hidden>Closest matches from a face-embedding model, for fun. This is not a claim of identity or family relation.</p>
+            </section>
+            <p class="results-disclaimer" id="resultsDisclaimer">Estimates are automated and may be inaccurate. Facial-expression labels do not establish a person's actual emotional state.</p>
+          </section>
+        </div>
+        </div><!-- /ageModePane -->
+
+        <div class="mode-pane" id="styleModePane" role="tabpanel" aria-labelledby="styleModeTab" hidden>
+          <div class="section-heading">
+            <span class="section-kicker">Style analysis workspace</span>
+            <h2>Explore your <span class="gradient-text">personal style.</span></h2>
+            <p>Upload a clear photo showing your outfit. The AI will evaluate visible styling choices and explain its scores.</p>
+          </div>
+
+          <div class="workspace" id="styleWorkspace">
+            <section class="workspace-panel" aria-labelledby="styleInputTitle">
+              <div class="panel-heading">
+                <div class="panel-title-wrap">
+                  <span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l2 4-2 12H6L4 8l2-4Z"/><path d="M9 4a3 3 0 0 0 6 0M8 10h8"/></svg></span>
+                  <div><h3 id="styleInputTitle">Image input</h3><p>Choose an outfit photo to analyze</p></div>
+                </div>
+                <span class="step-tag">STEP 01</span>
+              </div>
+
+              <div class="upload-zone" id="styleUploadZone">
+                <div class="upload-topline"><span class="upload-eyebrow"><i></i> OUTFIT INPUT</span><span class="upload-index">IMAGE <b>01</b></span></div>
+                <div class="upload-art" aria-hidden="true">
+                  <span class="upload-art-back upload-art-back-one"></span><span class="upload-art-back upload-art-back-two"></span>
+                  <span class="upload-art-card"><svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><path d="M19 9h18l5 8-4 6-3-3v26H21V20l-3 3-4-6 5-8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 9c0 4 2 6 6 6s6-2 6-6" stroke="currentColor" stroke-width="1.5"/></svg></span>
+                  <span class="upload-art-plus">+</span><span class="upload-art-spark">✦</span>
+                </div>
+                <div class="upload-copy"><span class="upload-overline">LET'S EXPLORE YOUR STYLE</span><h4>Add your outfit photo</h4><p>Choose a clear image where the clothing is visible. A full or three-quarter outfit photo works best.</p></div>
+                <div class="upload-divider"><span>CHOOSE AN IMAGE</span></div>
+                <div class="upload-actions"><button class="button-secondary" type="button" id="styleBrowseButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 2 2v11a1 1 0 0 1-2 2H5a1 1 0 0 1-1-2V7Z"/></svg>Browse images</button></div>
+                <span class="upload-note">JPG, PNG or WEBP <i></i> MAX 8 MB</span>
+              </div>
+              <input class="file-input" type="file" id="styleFileInput" accept="image/jpeg,image/png,image/webp">
+              <div class="preview-card" id="stylePreviewCard" aria-live="polite">
+                <img class="preview-image" id="stylePreviewImage" src="" alt="Selected outfit preview">
+                <div class="preview-meta"><strong id="stylePreviewName">Selected outfit</strong><span>Image ready to analyze</span></div>
+                <button class="preview-remove" id="styleRemoveImageButton" type="button" aria-label="Remove selected image" title="Remove image">×</button>
+              </div>
+              <div class="action-row" id="styleActionRow" aria-hidden="true">
+                <button class="button-analyze" id="styleAnalyzeButton" type="button">ANALYZE STYLE <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                <button class="button-reset" id="styleResetButton" type="button">RESET</button>
+              </div>
+              <div class="notice" id="styleNotice" role="status" aria-live="polite"></div>
+            </section>
+
+            <section class="workspace-panel results-panel" aria-labelledby="styleResultsTitle">
+              <div class="panel-heading">
+                <div class="panel-title-wrap"><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><div><h3 id="styleResultsTitle">Style analysis result</h3><p>Your style assessment will appear here</p></div></div>
+                <span class="step-tag">STEP 02</span>
+              </div>
+              <div class="result-stage" id="styleResultStage">
+                <div class="result-photo-frame" id="styleResultPhotoFrame" hidden><img class="result-photo" id="styleResultPhoto" src="" alt="Large preview of the outfit image"></div>
+                <div class="result-stage-copy"><div class="result-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/></svg></div><h4 id="styleResultHeadline">Your style result starts here</h4><p id="styleResultDescription">Upload an outfit photo to receive a structured style assessment.</p></div>
+              </div>
+              <div class="style-score-overview" id="styleScoreOverview" hidden><span>OVERALL STYLE SCORE</span><strong id="styleOverallScore">—</strong><small id="styleTypeValue">Style type · —</small></div>
+              <div class="style-result-grid" id="styleResultGrid" aria-live="polite"></div>
+              <div class="style-insights" id="styleInsights" hidden>
+                <div><h4>Strengths</h4><ul id="styleStrengths"></ul></div>
+                <div><h4>Suggestions</h4><ul id="styleImprovements"></ul></div>
+                <p id="styleDescription"></p>
+              </div>
+              <p class="results-disclaimer">AI-generated style feedback is subjective and based only on visible outfit details. Unobservable criteria are excluded rather than scored as zero.</p>
+            </section>
+          </div>
+        </div><!-- /styleModePane -->
+      </div>
+    </section>
+
+    <section class="about-section" id="about" data-cinematic-scene>
+      <div class="container">
+        <div class="about-shell">
+          <div class="about-heading">
+            <span class="section-kicker">Designed with intention</span>
+            <h2>A clearer way to explore <span class="gradient-text">visual AI.</span></h2>
+            <p>AUREL AGE combines two independent image-analysis experiences. Age Analysis estimates apparent age, describes visible facial cues and shows your closest celebrity look-alikes, while Style Analysis evaluates outfit coordination and offers practical styling feedback.</p>
+          </div>
+          <div class="about-points">
+            <div class="about-point"><span class="point-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Two dedicated analysis modes</strong><p>Choose Age Analysis for a portrait or Style Analysis for a clear outfit photo.</p></div></div>
+            <div class="about-point"><span class="point-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Preview before analysis</strong><p>Review your selected image before sending it for the relevant analysis.</p></div></div>
+            <div class="about-point"><span class="point-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Structured, useful results</strong><p>Explore age and facial-expression estimates with your closest celebrity look-alikes, or style scores, strengths and improvement suggestions.</p></div></div>
+            <div class="about-point"><span class="point-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Separate analysis engines</strong><p>Age analysis and celebrity look-alikes run through the local UniFace backend; style analysis uses the configured Gemini service.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="credits-section" id="credits" aria-labelledby="creditsTitle">
+      <div class="credits-stage">
+        <span class="section-kicker">Built by</span>
+        <h2 class="credits-title" id="creditsTitle">The team behind <span class="gradient-text">AUREL AGE</span></h2>
+        <ol class="credit-list">
+          <li class="credit-name">Kiarash Alijanzadeh</li>
+          <li class="credit-name">Emad Bartak</li>
+          <li class="credit-name">Seyed Sajjad Ravansalar</li>
+          <li class="credit-name">Fatemeh Akbarishahidlou</li>
+        </ol>
+        <p class="credits-hint" aria-hidden="true">Keep scrolling</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">AUREL AGE · AI VISUAL ANALYSIS</span>
+      <span class="footer-note">© 2026 AUREL AGE. Age & style insights.</span>
+    </div>
+  </footer>
+
+  <!-- Camera modal -->
+  <div class="camera-modal" id="cameraModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="camera-dialog">
+      <div class="camera-header">
+        <div><h3 id="cameraTitle">Capture your portrait</h3><p>Position your face inside the guide for Age Analysis.</p></div>
+        <button class="camera-close" id="closeCameraButton" type="button" aria-label="Close camera">×</button>
+      </div>
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="camera-guide"></div>
+        <div class="camera-scanline"></div>
+      </div>
+      <p class="camera-tip">For a clear preview, face the camera and use even lighting. Camera access works on HTTPS or localhost.</p>
+      <div class="camera-actions">
+        <button class="button-primary" id="captureButton" type="button">Capture photo</button>
+        <button class="button-secondary" id="cancelCameraButton" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="photoCanvas" hidden></canvas>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/style.js"></script>
+  <script src="/static/js/scene3d.js"></script>
+  <script src="/static/js/cinematic.js"></script>
+  <script src="/static/js/celebrity-match.js"></script>
+  <script src="/static/js/samples.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+ "age": [
+  {
+   "id": "tom-holland",
+   "file": "/static/samples/age/tom-holland.jpg",
+   "thumb": "/static/samples/age/thumb/tom-holland.jpg",
+   "name": "Tom Holland",
+   "age": "≈ 30"
+  },
+  {
+   "id": "adele",
+   "file": "/static/samples/age/adele.jpg",
+   "thumb": "/static/samples/age/thumb/adele.jpg",
+   "name": "Adele",
+   "age": "≈ 35"
+  },
+  {
+   "id": "cristiano",
+   "file": "/static/samples/age/cristiano.jpg",
+   "thumb": "/static/samples/age/thumb/cristiano.jpg",
+   "name": "Cristiano",
+   "age": "≈ 35–40"
+  },
+  {
+   "id": "ronaldo-nazario",
+   "file": "/static/samples/age/ronaldo-nazario.jpg",
+   "thumb": "/static/samples/age/thumb/ronaldo-nazario.jpg",
+   "name": "Ronaldo Nazario",
+   "age": "50"
+  },
+  {
+   "id": "tom-hiddleston",
+   "file": "/static/samples/age/tom-hiddleston.jpg",
+   "thumb": "/static/samples/age/thumb/tom-hiddleston.jpg",
+   "name": "Tom Hiddleston",
+   "age": "45"
+  },
+  {
+   "id": "messi-lookalike",
+   "file": "/static/samples/age/messi-lookalike.jpg",
+   "thumb": "/static/samples/age/thumb/messi-lookalike.jpg",
+   "name": "Iranian look-alike of Messi",
+   "age": ""
+  },
+  {
+   "id": "leonardo-dicaprio",
+   "file": "/static/samples/age/leonardo-dicaprio.jpg",
+   "thumb": "/static/samples/age/thumb/leonardo-dicaprio.jpg",
+   "name": "Leonardo DiCaprio",
+   "age": ""
+  },
+  {
+   "id": "angelina-jolie",
+   "file": "/static/samples/age/angelina-jolie.jpg",
+   "thumb": "/static/samples/age/thumb/angelina-jolie.jpg",
+   "name": "Angelina Jolie",
+   "age": ""
+  },
+  {
+   "id": "billie-eilish",
+   "file": "/static/samples/age/billie-eilish.jpg",
+   "thumb": "/static/samples/age/thumb/billie-eilish.jpg",
+   "name": "Billie Eilish",
+   "age": ""
+  }
+ ],
+ "style": [
+  {
+   "id": "outfit-1",
+   "file": "/static/samples/style/outfit-1.jpg",
+   "thumb": "/static/samples/style/thumb/outfit-1.jpg",
+   "name": "Sample outfit 1"
+  },
+  {
+   "id": "outfit-2",
+   "file": "/static/samples/style/outfit-2.jpg",
+   "thumb": "/static/samples/style/thumb/outfit-2.jpg",
+   "name": "Sample outfit 2"
+  },
+  {
+   "id": "outfit-3",
+   "file": "/static/samples/style/outfit-3.jpg",
+   "thumb": "/static/samples/style/thumb/outfit-3.jpg",
+   "name": "Sample outfit 3"
+  }
+ ]
+}
